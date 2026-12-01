@@ -47,6 +47,8 @@ description: 'Ustawia zadaną barwę i jasność żarówce, która właśnie si�
   startowe: przed progiem (3 h przed początkiem ściemniania) i w pokojach z adaptacją wyłączoną ''jak ostatnio'', od progu stopień pośredni 3000 K / 60%, od 30 min po początku ściemniania minimum krzywej. Wywoływany przez automatyzację ''Oświetlenie adaptacyjne: sterowanie''.'
 mode: parallel
 max: 20
+trace:
+  stored_traces: 50
 icon: mdi:lightbulb-on-outline
 fields:
   bulb:
