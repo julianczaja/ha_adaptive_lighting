@@ -95,6 +95,12 @@ przed progiem, a włączona dopiero w nocy (najwyżej 60%, jeśli zgaszono ją p
 (bez czekania 0,5 s i z przejściem 0), więc korekta trwa ok. 0,3 s. Zostaje 1–2 s, zanim
 żarówka dołączy do sieci po podaniu prądu.
 
+Kolejność poleceń zależy od kierunku (od 2026-12-01, oba skrypty dopasowania): przy rozjaśnianiu
+najpierw barwa, potem jasność; przy ściemnianiu najpierw jasność, a barwa dopiero po końcu przejścia
+(+150 ms), bo żarówki IKEA źle znoszą drugie polecenie w trakcie przejścia. Zmiana barwy przy
+niskiej jasności jest mniej widoczna, więc np. wyłączenie pełnego światła wieczorem najpierw
+przygasza, a potem ociepla. Sterowanie cykliczne wysyła małe kroki i kolejności nie zmienia.
+
 Do 2026-11-24 progiem było stałe 12:00. Wtedy żarówki przez całe popołudnie startowały
 ciemno, choć krzywa dawała 100%. Według historii z 14 dni (447 zapaleń) próg 12:00 dawał
 215 ciemnych startów i 0 błysków, a próg 3 h przed ściemnianiem 94 i 1. Stopień pośredni

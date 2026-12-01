@@ -51,6 +51,7 @@ sequence:
         bulb: '{{ repeat.item }}'
         k_now: '{{ state_attr(repeat.item.entity, ''color_temp_kelvin'') | int(-1) }}'
         b_now: '{{ state_attr(repeat.item.entity, ''brightness'') | int(-1) }}'
+        dim: '{{ (tb * 2.55) | round(0) < b_now }}'
     - choose:
       - conditions:
         - condition: template
@@ -58,7 +59,7 @@ sequence:
         sequence:
         - if:
           - condition: template
-            value_template: '{{ is_state(bulb.switch, ''on'') and (k_now - tk) | abs >= 30 }}'
+            value_template: '{{ not dim and is_state(bulb.switch, ''on'') and (k_now - tk) | abs >= 30 }}'
           then:
           - action: light.turn_on
             continue_on_error: true
@@ -80,6 +81,19 @@ sequence:
             data:
               brightness_pct: '{{ tb }}'
               transition: 1
+          - delay:
+              milliseconds: '{{ 1150 if dim else 150 }}'
+        - if:
+          - condition: template
+            value_template: '{{ dim and is_state(bulb.switch, ''on'') and (k_now - tk) | abs >= 30 }}'
+          then:
+          - action: light.turn_on
+            continue_on_error: true
+            target:
+              entity_id: '{{ bulb.entity }}'
+            data:
+              color_temp_kelvin: '{{ tk }}'
+              transition: 0
           - delay:
               milliseconds: 150
       - conditions:

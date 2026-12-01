@@ -74,6 +74,8 @@ sequence:
         tk: '{{ states(''sensor.zadana_temperatura_swiatla'') | int(0) }}'
         k_now: '{{ state_attr(bulb.entity, ''color_temp_kelvin'') | int(-1) }}'
         b_now: '{{ state_attr(bulb.entity, ''brightness'') | int(-1) }}'
+        dim: '{{ (tb * 2.55) | round(0) < b_now }}'
+        tr: '{{ 0 if bulb.dumb and repeat.index == 1 else 0.5 }}'
     - if:
       - condition: template
         value_template: |-
@@ -84,7 +86,7 @@ sequence:
       then:
       - if:
         - condition: template
-          value_template: '{{ bulb.dumb or (k_now - tk) | abs >= 30 }}'
+          value_template: '{{ not dim and (bulb.dumb or (k_now - tk) | abs >= 30) }}'
         then:
         - action: light.turn_on
           continue_on_error: true
@@ -105,7 +107,24 @@ sequence:
             entity_id: '{{ bulb.entity }}'
           data:
             brightness_pct: '{{ tb }}'
-            transition: '{{ 0 if bulb.dumb and repeat.index == 1 else 0.5 }}'
+            transition: '{{ tr }}'
+        - if:
+          - condition: template
+            value_template: '{{ dim }}'
+          then:
+          - delay:
+              milliseconds: '{{ (tr * 1000 + 150) | int }}'
+      - if:
+        - condition: template
+          value_template: '{{ dim and (bulb.dumb or (k_now - tk) | abs >= 30) }}'
+        then:
+        - action: light.turn_on
+          continue_on_error: true
+          target:
+            entity_id: '{{ bulb.entity }}'
+          data:
+            color_temp_kelvin: '{{ tk }}'
+            transition: 0
 - if:
   - condition: template
     value_template: '{{ bulb.dumb }}'
